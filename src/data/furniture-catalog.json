@@ -1,0 +1,86 @@
+[
+  {
+    "id": "sofa-1",
+    "name": "2人掛けソファ",
+    "category": "sofa",
+    "brand": "サンプルメーカー",
+    "price": 68000,
+    "color": "#8B7355",
+    "size": { "width": 1.6, "depth": 0.75, "height": 0.8 },
+    "imageUrl": "",
+    "productUrl": "",
+    "modelUrl": null
+  },
+  {
+    "id": "tv-1",
+    "name": "テレビ台",
+    "category": "tv",
+    "brand": "サンプルメーカー",
+    "price": 24000,
+    "color": "#5C4A3A",
+    "size": { "width": 1.2, "depth": 0.4, "height": 0.45 },
+    "imageUrl": "",
+    "productUrl": "",
+    "modelUrl": null
+  },
+  {
+    "id": "dining-1",
+    "name": "ダイニングテーブル",
+    "category": "dining",
+    "brand": "サンプルメーカー",
+    "price": 45000,
+    "color": "#B08A5A",
+    "size": { "width": 1.2, "depth": 0.75, "height": 0.72 },
+    "imageUrl": "",
+    "productUrl": "",
+    "modelUrl": null
+  },
+  {
+    "id": "bed-1",
+    "name": "ダブルベッド",
+    "category": "bed",
+    "brand": "サンプルメーカー",
+    "price": 89000,
+    "color": "#E8E4DC",
+    "size": { "width": 1.4, "depth": 2.0, "height": 0.5 },
+    "imageUrl": "",
+    "productUrl": "",
+    "modelUrl": null
+  },
+  {
+    "id": "storage-1",
+    "name": "収納棚",
+    "category": "storage",
+    "brand": "サンプルメーカー",
+    "price": 32000,
+    "color": "#D9C9A8",
+    "size": { "width": 0.8, "depth": 0.4, "height": 1.8 },
+    "imageUrl": "",
+    "productUrl": "",
+    "modelUrl": null
+  },
+  {
+    "id": "light-1",
+    "name": "フロアライト",
+    "category": "light",
+    "brand": "サンプルメーカー",
+    "price": 12000,
+    "color": "#F2E9DC",
+    "size": { "width": 0.3, "depth": 0.3, "height": 1.5 },
+    "imageUrl": "",
+    "productUrl": "",
+    "modelUrl": null
+  },
+  {
+    "id": "plant-1",
+    "name": "観葉植物",
+    "category": "plant",
+    "brand": "サンプルメーカー",
+    "price": 6800,
+    "color": "#4C7A4C",
+    "size": { "width": 0.4, "depth": 0.4, "height": 1.2 },
+    "imageUrl": "",
+    "productUrl": "",
+    "modelUrl": null
+  }
+]
