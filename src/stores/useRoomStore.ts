@@ -20,6 +20,8 @@ interface RoomState {
   addOrUpdateOpening: (wallId: string, type: "door" | "window", position: number, width: number) => void;
 
   updateRoomSize: (roomId: string, field: "width" | "depth", value: number) => void;
+  renameRoom: (roomId: string, name: string) => void;
+  addRoom: (room: RoomRect) => void;
   splitRoomAction: (roomId: string, direction: SplitDirection, fraction: number, newRoomName: string) => void;
 }
 
@@ -74,6 +76,12 @@ export const useRoomStore = create<RoomState>((set, get) => ({
       walls: [...s.walls.filter((w) => w.roomId !== roomId), ...rectWalls(updatedRoom)],
     }));
   },
+
+  renameRoom: (roomId, name) =>
+    set((s) => ({ rooms: s.rooms.map((r) => (r.id === roomId ? { ...r, name } : r)) })),
+
+  addRoom: (room) =>
+    set((s) => ({ rooms: [...s.rooms, room], walls: [...s.walls, ...rectWalls(room)] })),
 
   splitRoomAction: (roomId, direction, fraction, newRoomName) => {
     const room = get().rooms.find((r) => r.id === roomId);

@@ -14,6 +14,7 @@ import {
   Bath,
   Droplets,
   Archive,
+  SquarePlus,
 } from "lucide-react";
 import { useRoomStore } from "@/stores/useRoomStore";
 import { useFurnitureStore } from "@/stores/useFurnitureStore";
@@ -55,7 +56,7 @@ function screenToSvgPoint(svgEl: SVGSVGElement, clientX: number, clientY: number
   return { x: transformed.x, y: transformed.y };
 }
 
-type Tool = "select" | "split" | "addWall" | "door" | "window";
+type Tool = "select" | "split" | "addRoom" | "addWall" | "door" | "window";
 
 export default function FloorPlanEditor() {
   const svgRef = useRef<SVGSVGElement>(null);
@@ -70,6 +71,8 @@ export default function FloorPlanEditor() {
   const deleteWall = useRoomStore((s) => s.deleteWall);
   const addOrUpdateOpening = useRoomStore((s) => s.addOrUpdateOpening);
   const updateRoomSize = useRoomStore((s) => s.updateRoomSize);
+  const renameRoom = useRoomStore((s) => s.renameRoom);
+  const addRoom = useRoomStore((s) => s.addRoom);
   const splitRoomAction = useRoomStore((s) => s.splitRoomAction);
 
   const startNewProject = useProjectStore((s) => s.startNewProject);
@@ -91,6 +94,7 @@ export default function FloorPlanEditor() {
 
   const [showFurniture, setShowFurniture] = useState(false);
   const [furnitureDragId, setFurnitureDragId] = useState<string | null>(null);
+  const [roomDragStart, setRoomDragStart] = useState<{ x: number; z: number } | null>(null);
 
   const selectedWall = walls.find((w) => w.id === selectedWallId) || null;
   const selectedRoom = rooms.find((r) => r.id === selectedRoomId) || null;
@@ -137,6 +141,11 @@ export default function FloorPlanEditor() {
         if (r.dist < 0.35 && (!best || r.dist < best.dist)) best = { wallId: w.id, t: r.t, dist: r.dist };
       });
       if (best) addOrUpdateOpening(best.wallId, tool, best.t, tool === "door" ? 0.8 : 1.0);
+      return;
+    }
+
+    if (tool === "addRoom") {
+      setRoomDragStart(world);
       return;
     }
 
@@ -218,6 +227,19 @@ export default function FloorPlanEditor() {
   };
 
   const handlePointerUp = () => {
+    if (roomDragStart && hoverPoint) {
+      const x = Math.min(roomDragStart.x, hoverPoint.x);
+      const z = Math.min(roomDragStart.z, hoverPoint.z);
+      const width = Math.abs(hoverPoint.x - roomDragStart.x);
+      const depth = Math.abs(hoverPoint.z - roomDragStart.z);
+      if (width >= 0.5 && depth >= 0.5) {
+        const newRoom = { id: nextId("room"), name: "新しい部屋", x, z, width, depth };
+        addRoom(newRoom);
+        setSelectedRoomId(newRoom.id);
+        setTool("select");
+      }
+      setRoomDragStart(null);
+    }
     setDragState(null);
     setFurnitureDragId(null);
   };
@@ -250,6 +272,7 @@ export default function FloorPlanEditor() {
           {(
             [
               { key: "select", icon: MousePointer2, label: "選択" },
+              { key: "addRoom", icon: SquarePlus, label: "部屋を追加" },
               { key: "split", icon: SplitSquareHorizontal, label: "部屋を分割" },
               { key: "addWall", icon: PenLine, label: "壁を追加" },
               { key: "door", icon: DoorOpen, label: "ドア" },
@@ -261,6 +284,7 @@ export default function FloorPlanEditor() {
               onClick={() => {
                 setTool(t.key);
                 setDrawFirstPoint(null);
+                setRoomDragStart(null);
                 if (t.key !== "split") setSplitTargetRoomId(null);
               }}
               title={t.label}
@@ -444,6 +468,19 @@ export default function FloorPlanEditor() {
             />
           )}
 
+          {tool === "addRoom" && roomDragStart && hoverPoint && (
+            <rect
+              x={worldToSvgX(Math.min(roomDragStart.x, hoverPoint.x))}
+              y={worldToSvgZ(Math.min(roomDragStart.z, hoverPoint.z))}
+              width={toPx(Math.abs(hoverPoint.x - roomDragStart.x))}
+              height={toPx(Math.abs(hoverPoint.z - roomDragStart.z))}
+              fill="rgba(0,113,227,0.15)"
+              stroke="#0071E3"
+              strokeWidth="2"
+              strokeDasharray="6 4"
+            />
+          )}
+
           {showFurniture &&
             furniture.map((f) => {
               const cx = worldToSvgX(f.position.x);
@@ -550,7 +587,11 @@ export default function FloorPlanEditor() {
           {selectedWall && <span>壁の長さ: {wallLength(selectedWall).toFixed(2)} m</span>}
           {selectedRoom && (
             <div className="flex items-center gap-2">
-              <span>{selectedRoom.name}: </span>
+              <input
+                value={selectedRoom.name}
+                onChange={(e) => renameRoom(selectedRoom.id, e.target.value)}
+                className="w-24 px-1.5 py-0.5 rounded border border-black/[0.08] text-xs font-medium text-[#1D1D1F]"
+              />
               <span className="flex items-center gap-1">
                 幅
                 <input
@@ -575,8 +616,11 @@ export default function FloorPlanEditor() {
               </span>
             </div>
           )}
+          {tool === "addRoom" && !selectedWall && !selectedRoom && (
+            <span>キャンバス上をドラッグして、好きな場所・サイズで新しい部屋を作れます(玄関・廊下・トイレなど)</span>
+          )}
           {tool === "split" && !selectedWall && !selectedRoom && <span>分割したい部屋をタップしてください</span>}
-          {tool !== "split" && !selectedWall && !selectedRoom && (
+          {tool !== "split" && tool !== "addRoom" && !selectedWall && !selectedRoom && (
             <span>壁・部屋をクリックして選択、またはツールバーから編集ツールを選んでください</span>
           )}
         </div>
